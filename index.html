@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Registration Form</title>
+    <link rel="stylesheet" href="fav.css">
+</head>
+<body>
+    <div class="form-container">
+        <h2>Voter's Card Registration</h2>
+        <p>Please fill out the form below accurately to register.</p>
+        <hr>
+
+        <form action="#" id="voterCardRegistration" method="POST">
+            <!-- Names Section -->
+            <div class="form-group1">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" required placeholder="Enter first name">
+            </div>
+
+            <div class="form-group2">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" required placeholder="Enter last name">
+            </div>
+
+            <div class="form-group3">
+                <label for="otherName">Other Name (Optional)</label>
+                <input type="text" id="otherName" name="otherName" placeholder="Enter other name">
+            </div>
+
+            <!-- Dynamic Location Section -->
+            <div class="form-group">
+                <label for="stateOfOrigin">State of Origin</label>
+                <select id="stateOfOrigin" name="stateOfOrigin" required onchange="updateLGAs()">
+                    <option value="">-- Select State --</option>
+                    <!-- JavaScript will dynamically build the remaining states -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="lga">Local Government Area (LGA)</label>
+                <select id="lga" name="lga" required onchange="updatePollingUnits()">
+                    <option value="">-- Select State First --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="pollingUnit">Polling Unit</label>
+                <select id="pollingUnit" name="pollingUnit" required>
+                    <option value="">-- Select LGA First --</option>
+                </select>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="submit-btn">Register Voter</button>
+        </form>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. Comprehensive Database of all 36 States + FCT, with 8+ LGAs per State
+        const regionalData = {
+            "Abia": { "Aba North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Aba South": ["PU 001",  "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Arochukwu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bende": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikwuano": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Isiala-Ngwa North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Isiala-Ngwa South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Isuikwato": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Adamawa": { "Demsa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Fufore": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ganye": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Girei": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gombi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Guyuk": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Hong": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jada": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Akwa Ibom": { "Abak": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Eket": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Esit Eket": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Essien Udim": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Etim Ekpo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Etinan": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ibeno": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Uyo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Anambra": { "Aguata": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Awka North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Awka South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Anambra East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Anambra West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Anaocha": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Idemili North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Onitsha North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Bauchi": { "Alkaleri": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bauchi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bogoro": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Damban": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Darazo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dass": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ganjuwa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Toro": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Bayelsa": { "Brass": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ekeremor": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kolokuma/Opokuma": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Nembe": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ogbia": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Sagbama": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Southern Ijaw": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Yenagoa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Benue": { "Ado": ["PU 001"], "Agatu": ["PU 001"], "Apa": ["PU 001"], "Buruku": ["PU 001"], "Gboko": ["PU 001"], "Guma": ["PU 001"], "Makurdi": ["PU 001"], "Oturkpo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Borno": { "Abadam": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Askira/Uba": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bama": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bayo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Biu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Chibok": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jere": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Maiduguri": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Cross River": { "Akpabuyo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Odukpani": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Akamkpa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Biase": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Abi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikom": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Yala": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Calabar Municipality": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Delta": { "Oshimili North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Oshimili South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Aniocha North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Aniocha South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ika South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ika North-East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Warri North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Warri South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Ebonyi": { "Abakaliki": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Afikpo North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Afikpo South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ebonyi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ezza North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ezza South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikwo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ishielu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Edo": { "Esan North-East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Esan Central": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Esan West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Egor": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikpoba Okha": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Oredo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ovia North-East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ovia South-West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Ekiti": { "Ado Ekiti": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Efon": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ekiti East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ekiti South-West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ekiti West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Emure": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gbonyin": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ijero": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Enugu": { "Enugu South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Enugu North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Enugu East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Nkanu West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Nkanu East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Udi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Awgu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Nsukka": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "FCT": { "Abaji": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bwari": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gwagwalada": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kuje": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kwali": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Abuja Municipal": ["PU 002 - Area 11", "PU 003 - Wuse", "PU 004 - Garki"] },
+            "Gombe": { "Akko": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Balanga": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Billiri": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dukku": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kaltungo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kwami": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Funakaye": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gombe": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Imo": { "Aboh-Mbaise": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ahiazu-Mbaise": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ehime-Mbano": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ezinihitte": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ideato North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ideato South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikeduru": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Owerri Municipal": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Jigawa": { "Babura": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Biriniwa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Birnin Kudu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Buji": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dutse": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Garki": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gumel": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Hadejia": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Kaduna": { "Birnin Gwari": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Chikun": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Giwa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Igabi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikara": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jaba": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kaduna North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kaduna South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Kano": { "Fagge": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dala": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Nasarawa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gwale": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Tarauni": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ungogo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kumbotso": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kano Municipal": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Katsina": { "Bakori": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Batagarawa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Batsari": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Baure": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bindawa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Charanchi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dandume": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Katsina": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Kebbi": { "Aleiro": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Arewa Dandi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Argungu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bagudo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Birnin Kebbi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bunza": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dandi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gwandu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Kogi": { "Adavi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ajaokuta": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ankpa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bassa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dekina": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ibaji": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Idah": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Lokoja": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Kwara": { "Asa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Baruten": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Edu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ekiti": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ifelodun": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ilorin East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ilorin South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ilorin West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Lagos": { "Alimosho": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikorodu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kosofe": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Mushin": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Oshodi-Isolo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Surulere": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Agege": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Lagos Island": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Nasarawa": { "Akwanga": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Awe": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Doma": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Karu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Keana": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Keffi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kokona": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Lafia": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Niger": { "Agaie": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Agwara": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bida": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Borgu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Chanchaga": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bosso": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gurara": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Minna": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Ogun": { "Abeokuta North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Abeokuta South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ado-Odo/Ota": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ewekoro": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ifo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ijebu East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ijebu North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ijebu Ode": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Ondo": { "Akoko North-East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Akoko North-West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Akoko South-East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Akoko South-West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Akure North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Akure South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ese Odo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Owo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Osun": { "Atakunmosa East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Atakunmosa West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Aiyedaade": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Aiyedire": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Boluwaduro": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Boripe": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ede North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Osogbo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Oyo": { "Afijio": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Akinyele": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Atiba": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Atisbo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Egbeda": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ibadan North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ibadan North-East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ibadan North-West": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Plateau": { "Barkin Ladi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bassa": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bokkos": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jos East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jos North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jos South": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kanam": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Pankshin": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Rivers": { "Port Harcourt": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Obio-Akpor": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bonny": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Eleme": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ikwerre": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Asari-Toru": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Degema": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ahoada East": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Sokoto": { "Binji": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bodinga": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Dange Shuni": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gada": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Goronyo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gudu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Kware": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Sokoto North": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Taraba": { "Ardo Kola": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bali": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Donga": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gashaka": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gassol": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Ibi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jalingo": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Sardauna": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Yobe": { "Bade": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bursari": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Damaturu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Fika": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Fune": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Geidam": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gujba": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Jakusko": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] },
+            "Zamfara": { "Anka": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bakura": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Birnin Magaji/Kiyaw": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bukkuyum": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Bungudu": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gummi": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Gusau": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"], "Maradun": ["PU 001", "PU 002", "PU 003", "PU 004", "PU 005","PU 006", "PU007", "PU 008", "PU 009", "PU 010"] }
+        };
+
+        // 2. DOM Initialization: Fill the State Dropdown automatically on window load
+        window.onload = function() {
+            const stateSelect = document.getElementById("stateOfOrigin");
+            const states = Object.keys(regionalData);
+            
+            states.forEach(function(state) {
+                let option = document.createElement("option");
+                option.value = state;
+                option.textContent = state;
+                stateSelect.appendChild(option);
+            });
+        };
+
+        // 3. Triggered instantly when STATE option changes
+        function updateLGAs() {
+            const stateSelect = document.getElementById("stateOfOrigin");
+            const lgaSelect = document.getElementById("lga");
+            const pollingSelect = document.getElementById("pollingUnit");
+            
+            const selectedState = stateSelect.value;
+
+            lgaSelect.innerHTML = '<option value="">-- Select LGA --</option>';
+            pollingSelect.innerHTML = '<option value="">-- Select LGA First --</option>';
+
+            if (selectedState && regionalData[selectedState]) {
+                const lgas = Object.keys(regionalData[selectedState]);
+                
+                lgas.forEach(function(lga) {
+                    let option = document.createElement("option");
+                    option.value = lga;
+                    option.textContent = lga;
+                    lgaSelect.appendChild(option);
+                });
+            } else {
+                lgaSelect.innerHTML = '<option value="">-- Select State First --</option>';
+            }
+        }
+
+        // 4. Triggered instantly when LGA option changes
+        function updatePollingUnits() {
+            const stateSelect = document.getElementById("stateOfOrigin");
+            const lgaSelect = document.getElementById("lga");
+            const pollingSelect = document.getElementById("pollingUnit");
+
+            const selectedState = stateSelect.value;
+            const selectedLga = lgaSelect.value;
+
+            pollingSelect.innerHTML = '<option value="">-- Select Polling Unit --</option>';
+
+            if (selectedState && selectedLga && regionalData[selectedState][selectedLga]) {
+                const pollingUnits = regionalData[selectedState][selectedLga];
+                
+                pollingUnits.forEach(function(unit) {
+                    let option = document.createElement("option");
+                    option.value = unit;
+                    option.textContent = unit;
+                    pollingSelect.appendChild(option);
+                });
+            } else {
+                pollingSelect.innerHTML = '<option value="">-- Select LGA First --</option>';
+            }
+        }
+
+
+      let voterCardForm = document.querySelector("#voterCardRegistration")
+      voterCardForm.addEventListener("submit", ()=>{
+        event.preventDefault()
+        let fname=document.querySelector("#firstName").value
+        let lname=document.querySelector("#lastName").value
+        let oname=document.querySelector("#otherNames").value
+        let state=document.querySelector("#stateOfOrigin").value
+        let lga=document.querySelector("#lga").value
+        let pullingUnit=document.querySelector("#pullingUnit").value
+        console.log(fname, lname, oname, state, lga, pullingUnit)
+
+           //What the function is to do goes here
+            alert("Congratulation. Registration Succesful!.")
+
+      })
+
+
+        // 5. Intercept form submission and log values to the console
+    document.querySelector("form").addEventListener("submit", function(event) {
+    // Prevent the default behavior of reloading the page on submit
+    event.preventDefault();
+
+    // Collect values from the name inputs
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName = document.getElementById("lastName").value.trim();
+    const otherName = document.getElementById("otherName").value.trim() || "N/A"; // Defaults to N/A if empty
+
+    // Collect values from our dynamic dropdown selects
+    const stateOfOrigin = document.getElementById("stateOfOrigin").value;
+    const lga = document.getElementById("lga").value;
+    const pollingUnit = document.getElementById("pollingUnit").value;
+
+    // Print them cleanly in a structured object
+    console.clear();
+    console.log("%c 🗳️VOTER CARD REGISTRATION RECORD DATA COLLECTED 🗳️", "color: #2ecc71; font-weight: bold; font-size: 14px;")
+    console.log("========================================");
+    console.table({
+        "First Name": firstName,
+        "Last Name": lastName,
+        "Other Name": otherName,
+        "State of Origin": stateOfOrigin,
+        "LGA": lga,
+        "Polling Unit": pollingUnit
+    });
+    console.log("========================================");
+    console.log("%Status: Core submission data read successful via console.log().", "color: #94a3b8; font-size: italic;");
+
+    alert("Voter registration details logged to console successfully!");
+});
+    </script>
+</body>
+</html>
